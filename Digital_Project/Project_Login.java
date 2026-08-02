@@ -2,47 +2,65 @@ import java.sql.*;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+
+class GradientButton extends JButton {
+    public GradientButton(String text) {
+        super(text);
+        setContentAreaFilled(false);
+        setForeground(Color.WHITE);
+        setFocusPainted(false);
+        setFont(new Font("Segoe UI", Font.BOLD, 20));
+    }
+    @Override
+    protected void paintComponent(Graphics g) {
+        Graphics2D g2 = (Graphics2D) g.create();
+        // Orange Gradient from #FFA500 to #FF4500
+        g2.setPaint(new GradientPaint(0, 0, new Color(255, 165, 0), 0, getHeight(), new Color(255, 69, 0)));
+        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 15, 15);
+        super.paintComponent(g);
+        g2.dispose();
+    }
+}
 public class Project_Login extends JFrame implements ActionListener
 {
   JLabel lb1,lb2,lb3,lb4,lbtitle,lbusername,lbpassword;
   JTextField tfusername;
   JPasswordField tfpassword;
-  JButton butlogin,butcancel;
+  GradientButton butlogin;
   Project_Login()
   {
     setSize(1275,750);
     setVisible(true);
     setLayout(null);
     setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-    getContentPane().setBackground(Color.PINK);
-    Font f1=new Font("Arial Black",Font.PLAIN,30);
-    Font f2=new Font("Arial",Font.BOLD,24);
-    Font f3=new Font("Arial",Font.BOLD,20);
+    getContentPane().setBackground(new Color(245, 245, 245));
+    Font fTitle = new Font("Segoe UI", Font.BOLD, 30);
+    Font fSubTitle = new Font("Segoe UI", Font.BOLD, 24);
+    Font fLabel = new Font("Segoe UI", Font.PLAIN, 20);
     lb1=new JLabel("A Software Project");
     lb2=new JLabel("Digital Products Invoicing and Outsourcing");
     lb3=new JLabel("developed for");
     lb4=new JLabel("Reliance Digital Mall, MG Road, Shivajinagar 5, Pune");
-    lbtitle=new JLabel("Enter your Username and Password...");
+    lbtitle=new JLabel("Login");
     lbusername=new JLabel("Username");
     lbpassword=new JLabel("Password");
     tfusername=new JTextField();
     tfpassword=new JPasswordField();
-    butlogin=new JButton("Login");
-    butcancel=new JButton("Cancel");
-    butlogin.addActionListener(this);
-    butcancel.addActionListener(this);
+    butlogin = new GradientButton("Login");
     
-    lb1.setFont(f3);
-    lb2.setFont(f1);
-    lb3.setFont(f3);
-    lb4.setFont(f2);
-    lbtitle.setFont(f2);
-    lbusername.setFont(f3);
-    lbpassword.setFont(f3);
-    tfusername.setFont(f3);
-    tfpassword.setFont(f3);
-    butlogin.setFont(f3);
-    butcancel.setFont(f3);
+    butlogin.addActionListener(this);
+   
+    
+    lb1.setFont(fLabel);
+    lb2.setFont(fTitle);
+    lb3.setFont(fLabel);
+    lb4.setFont(fSubTitle);
+    lbtitle.setFont(fSubTitle);
+    lbusername.setFont(fLabel);
+    lbpassword.setFont(fLabel);
+    tfusername.setFont(fLabel);
+    tfpassword.setFont(fLabel);
+    
 
     add(lb1);
     add(lb2);
@@ -54,19 +72,19 @@ public class Project_Login extends JFrame implements ActionListener
     add(lbpassword);
     add(tfpassword);
     add(butlogin);
-    add(butcancel);
     
-    lb1.setBounds(500,50,200,25);
-    lb2.setBounds(255,95,760,35);
-    lb3.setBounds(500,150,200,25);
-    lb4.setBounds(290,195,700,30);
-    lbtitle.setBounds(800,475,450,30);
-    lbusername.setBounds(850,535,125,20);
-    tfusername.setBounds(1000,535,200,20);
-    lbpassword.setBounds(850,575,125,20);
-    tfpassword.setBounds(1000,575,200,20);
-    butlogin.setBounds(900,625,150,25);
-    butcancel.setBounds(1075,625,150,25);
+    
+    lb1.setBounds(550, 50, 200, 30);
+    lb2.setBounds(330, 95, 650, 40);
+    lb3.setBounds(575, 150, 200, 30);
+    lb4.setBounds(350, 195, 650, 30);
+    lbtitle.setBounds(600, 350, 100, 30);
+    lbusername.setBounds(450, 400, 120, 30);
+    tfusername.setBounds(570, 400, 200, 30);
+    lbpassword.setBounds(450, 450, 120, 30);
+    tfpassword.setBounds(570, 450, 200, 30);
+    butlogin.setBounds(590, 520, 100, 40);
+    
     
     tfpassword.addKeyListener(new KeyAdapter() {//for directloin 
     public void keyPressed(KeyEvent e) {
@@ -83,49 +101,30 @@ public class Project_Login extends JFrame implements ActionListener
 
 }
   
-  public void actionPerformed(ActionEvent ae)
-  {
-    if(ae.getSource()==butlogin)
-    {
-    try
-    {
-      Class.forName("oracle.jdbc.driver.OracleDriver");
-      Connection con=DriverManager.getConnection("jdbc:oracle:thin:@localhost:1521:xe","system","tiger");
-      //JOptionPane.showMessageDialog(this,"Connection Eshtablished Successfully");
-      PreparedStatement pst=con.prepareStatement("select count(*) from company_users_login_password where user_name=? AND user_password=?");
-      pst.setString(1,tfusername.getText());
-      String x=new String(tfpassword.getPassword());
-      pst.setString(2,x);
-      ResultSet rs=pst.executeQuery();
-      rs.next();
-      int cnt=rs.getInt(1);
-      if(cnt>0)
-       {
-         new Project_Menu(); // Direct next screen
-         dispose();
-       }
-      else
-            JOptionPane.showMessageDialog(this,"Sorry you are unauthorized user");
-      con.close();
-    }
-    catch(ClassNotFoundException e1)
-    {
-        JOptionPane.showMessageDialog(this,"Problems occured during drivers registration");
-    }
-    catch(SQLException e2)
-    {
-        JOptionPane.showMessageDialog(this,"Problems occured during Java-Oracle Connection");
-        System.out.println(e2);
-    }
-
-    }
-    else if(ae.getSource()==butcancel)
-    {
-       dispose();
-    }   
-  }
+  public void actionPerformed(ActionEvent ae) {
+        if (ae.getSource() == butlogin) {
+            try {
+                Class.forName("oracle.jdbc.driver.OracleDriver");
+                Connection con = DriverManager.getConnection("jdbc:oracle:thin:@localhost:1521:xe", "system", "tiger");
+                PreparedStatement pst = con.prepareStatement("select count(*) from company_users_login_password where user_name=? AND user_password=?");
+                pst.setString(1, tfusername.getText());
+                pst.setString(2, new String(tfpassword.getPassword()));
+                ResultSet rs = pst.executeQuery();
+                rs.next();
+                if (rs.getInt(1) > 0) {
+                    new Project_Menu();
+                    dispose();
+                } else {
+                    JOptionPane.showMessageDialog(this, "Sorry you are unauthorized user");
+                }
+                con.close();
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(this, "Connection Error: " + e);
+            }
+          }
+        }
   public static void main(String args[])
   {
-    Project_Login obj=new Project_Login();    
+    new Project_Login();    
   }
 }
